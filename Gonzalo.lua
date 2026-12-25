@@ -1,339 +1,662 @@
-
 --[[
-    GONZALO HUB V3.0
-    Core System Alpha
-    Vietnamese UI - Ice Blue
-    Client-side tracker and checklist
-    Chua tich hop auto gameplay
+    GONZALO HUB V3.1 - CORE BETA
+    Ice Blue Anime Edition
+    Vietnamese client-side tracker / checklist for Roblox Studio.
+    Place this LocalScript in StarterPlayer > StarterPlayerScripts.
+    This build does NOT automate gameplay, invoke remotes, or bypass anti-cheat.
 ]]
 
 local Players = game:GetService("Players")
-local UIS = game:GetService("UserInputService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
--- Don dep giao dien cu
-local old = playerGui:FindFirstChild("GONZALO_V3")
+local old = playerGui:FindFirstChild("GONZALO_V31")
 if old then old:Destroy() end
 
+local C = {
+    bg = Color3.fromRGB(5, 15, 34),
+    panel = Color3.fromRGB(8, 28, 57),
+    panel2 = Color3.fromRGB(10, 43, 78),
+    cyan = Color3.fromRGB(35, 190, 255),
+    ice = Color3.fromRGB(155, 232, 255),
+    white = Color3.fromRGB(235, 248, 255),
+    muted = Color3.fromRGB(145, 185, 210),
+    green = Color3.fromRGB(65, 230, 145),
+    pink = Color3.fromRGB(235, 105, 210),
+    gold = Color3.fromRGB(255, 205, 80),
+    red = Color3.fromRGB(255, 100, 110),
+}
+
 local gui = Instance.new("ScreenGui")
-gui.Name = "GONZALO_V3"
+gui.Name = "GONZALO_V31"
 gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
 
-local function create(class, props, parent)
-    local obj = Instance.new(class)
-    for k, v in pairs(props) do
-        obj[k] = v
-    end
-    obj.Parent = parent
-    return obj
+local function corner(obj, radius)
+    local x = Instance.new("UICorner")
+    x.CornerRadius = UDim.new(0, radius or 10)
+    x.Parent = obj
+    return x
 end
 
-local theme = {
-    Main = Color3.fromRGB(10, 20, 38),
-    Panel = Color3.fromRGB(17, 35, 58),
-    Blue = Color3.fromRGB(65, 190, 255),
-    Light = Color3.fromRGB(185, 235, 255),
-    White = Color3.fromRGB(240, 248, 255),
-    Green = Color3.fromRGB(80, 220, 160),
-    Red = Color3.fromRGB(255, 100, 110)
-}
+local function stroke(obj, color, thickness)
+    local x = Instance.new("UIStroke")
+    x.Color = color or C.cyan
+    x.Thickness = thickness or 1
+    x.Transparency = 0.12
+    x.Parent = obj
+    return x
+end
 
-local main = create("Frame", {
-    Name = "Main",
-    Size = UDim2.fromOffset(560, 370),
-    Position = UDim2.new(0.5, -280, 0.5, -185),
-    BackgroundColor3 = theme.Main,
-    BorderSizePixel = 0
-}, gui)
+local function label(parent, text, size, color, font)
+    local x = Instance.new("TextLabel")
+    x.BackgroundTransparency = 1
+    x.Text = text
+    x.TextColor3 = color or C.white
+    x.TextSize = size or 14
+    x.Font = font or Enum.Font.Gotham
+    x.TextXAlignment = Enum.TextXAlignment.Left
+    x.TextWrapped = true
+    x.Parent = parent
+    return x
+end
 
-create("UICorner", {CornerRadius = UDim.new(0, 12)}, main)
-create("UIStroke", {
-    Color = theme.Blue,
-    Thickness = 1.5
-}, main)
+local function button(parent, text, size, position)
+    local x = Instance.new("TextButton")
+    x.Size = size
+    x.Position = position
+    x.BackgroundColor3 = C.panel2
+    x.Text = text
+    x.TextColor3 = C.white
+    x.TextSize = 13
+    x.Font = Enum.Font.GothamBold
+    x.AutoButtonColor = true
+    x.Parent = parent
+    corner(x, 8)
+    stroke(x, C.cyan, 1)
+    return x
+end
 
--- Thanh tieu de
-local top = create("Frame", {
-    Size = UDim2.new(1, 0, 0, 45),
-    BackgroundColor3 = theme.Panel,
-    BorderSizePixel = 0
-}, main)
+local main = Instance.new("Frame")
+main.Name = "Main"
+main.AnchorPoint = Vector2.new(0.5, 0.5)
+main.Position = UDim2.fromScale(0.5, 0.5)
+main.Size = UDim2.fromOffset(720, 470)
+main.BackgroundColor3 = C.bg
+main.Parent = gui
+corner(main, 16)
+stroke(main, C.cyan, 2)
 
-create("UICorner", {CornerRadius = UDim.new(0, 12)}, top)
+local scale = Instance.new("UIScale")
+scale.Parent = main
 
-create("TextLabel", {
-    Size = UDim2.new(1, -100, 1, 0),
-    Position = UDim2.fromOffset(14, 0),
-    BackgroundTransparency = 1,
-    Text = "❄ GONZALO HUB V3.0",
-    TextColor3 = theme.Light,
-    TextSize = 19,
-    Font = Enum.Font.GothamBold,
-    TextXAlignment = Enum.TextXAlignment.Left
-}, top)
+local function fit()
+    local cam = workspace.CurrentCamera
+    if not cam then return end
+    local v = cam.ViewportSize
+    scale.Scale = math.min(
+        1,
+        (v.X - 24) / 720,
+        (v.Y - 70) / 470
+    )
+end
 
-local close = create("TextButton", {
-    Size = UDim2.fromOffset(35, 30),
-    Position = UDim2.new(1, -42, 0, 7),
-    BackgroundColor3 = Color3.fromRGB(150, 45, 60),
-    Text = "X",
-    TextColor3 = theme.White,
-    TextSize = 16,
-    Font = Enum.Font.GothamBold
-}, top)
-create("UICorner", {CornerRadius = UDim.new(0, 7)}, close)
+fit()
 
-local minimize = create("TextButton", {
-    Size = UDim2.fromOffset(35, 30),
-    Position = UDim2.new(1, -82, 0, 7),
-    BackgroundColor3 = theme.Blue,
-    Text = "-",
-    TextColor3 = theme.Main,
-    TextSize = 20,
-    Font = Enum.Font.GothamBold
-}, top)
-create("UICorner", {CornerRadius = UDim.new(0, 7)}, minimize)
+if workspace.CurrentCamera then
+    workspace.CurrentCamera:GetPropertyChangedSignal(
+        "ViewportSize"
+    ):Connect(fit)
+end
 
--- Khu vuc tab
-local sidebar = create("Frame", {
-    Position = UDim2.fromOffset(10, 55),
-    Size = UDim2.new(0, 145, 1, -65),
-    BackgroundColor3 = theme.Panel,
-    BorderSizePixel = 0
-}, main)
-create("UICorner", {CornerRadius = UDim.new(0, 9)}, sidebar)
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, -16, 0, 76)
+header.Position = UDim2.fromOffset(8, 8)
+header.BackgroundColor3 = C.panel
+header.Parent = main
+corner(header, 12)
+stroke(header, Color3.fromRGB(20, 130, 220), 1)
 
-local content = create("Frame", {
-    Position = UDim2.fromOffset(165, 55),
-    Size = UDim2.new(1, -175, 1, -65),
-    BackgroundColor3 = theme.Panel,
-    BorderSizePixel = 0
-}, main)
-create("UICorner", {CornerRadius = UDim.new(0, 9)}, content)
+local logo = label(
+    header,
+    "❄ GONZALO HUB",
+    29,
+    C.ice,
+    Enum.Font.GothamBlack
+)
+logo.Position = UDim2.fromOffset(16, 7)
+logo.Size = UDim2.new(0.62, 0, 0, 38)
 
-local tabNames = {
-    "Home", "Farm", "Fruit", "Items", "Fighting",
-    "Sea", "Raid", "Race", "Leviathan",
-    "Christmas", "Settings"
-}
+local sub = label(
+    header,
+    "V3.1 CORE BETA  •  ICE BLUE ANIME EDITION",
+    11,
+    C.cyan,
+    Enum.Font.GothamBold
+)
+sub.Position = UDim2.fromOffset(18, 46)
+sub.Size = UDim2.new(0.7, 0, 0, 20)
+
+local close = button(
+    header,
+    "×",
+    UDim2.fromOffset(34, 32),
+    UDim2.new(1, -44, 0, 10)
+)
+
+local minimize = button(
+    header,
+    "—",
+    UDim2.fromOffset(34, 32),
+    UDim2.new(1, -84, 0, 10)
+)
+
+local status = label(
+    main,
+    "●  Sẵn sàng • Tracker chạy trong phiên hiện tại",
+    11,
+    C.green
+)
+status.Position = UDim2.fromOffset(18, 90)
+status.Size = UDim2.new(1, -36, 0, 20)
+
+local nav = Instance.new("ScrollingFrame")
+nav.Name = "Navigation"
+nav.Position = UDim2.fromOffset(12, 116)
+nav.Size = UDim2.fromOffset(150, 338)
+nav.BackgroundColor3 = C.panel
+nav.BorderSizePixel = 0
+nav.ScrollBarThickness = 3
+nav.CanvasSize = UDim2.new(0, 0, 0, 0)
+nav.Parent = main
+corner(nav, 10)
+stroke(nav, Color3.fromRGB(20, 110, 190), 1)
+
+local navLayout = Instance.new("UIListLayout")
+navLayout.Padding = UDim.new(0, 6)
+navLayout.SortOrder = Enum.SortOrder.LayoutOrder
+navLayout.Parent = nav
+
+local navPad = Instance.new("UIPadding")
+navPad.PaddingTop = UDim.new(0, 8)
+navPad.PaddingLeft = UDim.new(0, 7)
+navPad.PaddingRight = UDim.new(0, 7)
+navPad.Parent = nav
+
+local content = Instance.new("Frame")
+content.Name = "Content"
+content.Position = UDim2.fromOffset(174, 116)
+content.Size = UDim2.new(1, -186, 1, -128)
+content.BackgroundColor3 = C.panel
+content.Parent = main
+corner(content, 10)
+stroke(content, Color3.fromRGB(20, 110, 190), 1)
 
 local pages = {}
-local moduleStates = {}
-local checklistStates = {}
+
+local tabNames = {
+    "Home",
+    "Farm",
+    "Fruit",
+    "Items",
+    "Fighting",
+    "Sea",
+    "Raid",
+    "Race",
+    "Leviathan",
+    "Christmas",
+    "Settings"
+}
+
+local activeTab = nil
+
+local function setStatus(message, color)
+    status.Text = "●  " .. message
+    status.TextColor3 = color or C.green
+end
 
 local function clearPage()
     for _, child in ipairs(content:GetChildren()) do
-        child:Destroy()
+        if not child:IsA("UICorner")
+        and not child:IsA("UIStroke") then
+            child:Destroy()
+        end
     end
 end
 
-local function addLabel(parent, text, y, color)
-    return create("TextLabel", {
-        Position = UDim2.fromOffset(12, y),
-        Size = UDim2.new(1, -24, 0, 28),
-        BackgroundTransparency = 1,
-        Text = text,
-        TextColor3 = color or theme.White,
-        TextSize = 14,
-        Font = Enum.Font.Gotham,
-        TextXAlignment = Enum.TextXAlignment.Left
-    }, parent)
+local function addPageTitle(text)
+    local t = label(
+        content,
+        text,
+        20,
+        C.ice,
+        Enum.Font.GothamBold
+    )
+
+    t.Position = UDim2.fromOffset(16, 12)
+    t.Size = UDim2.new(1, -32, 0, 32)
+
+    return t
 end
 
-local function addToggle(parent, name, y)
-    moduleStates[name] = moduleStates[name] or false
+local function makeRow(parent, y, titleText, initialValue)
+    local row = Instance.new("Frame")
+    row.Position = UDim2.fromOffset(14, y)
+    row.Size = UDim2.new(1, -28, 0, 42)
+    row.BackgroundColor3 = C.panel2
+    row.Parent = parent
+    corner(row, 8)
 
-    local button = create("TextButton", {
-        Position = UDim2.fromOffset(12, y),
-        Size = UDim2.new(1, -24, 0, 34),
-        BackgroundColor3 = theme.Main,
-        TextColor3 = theme.White,
-        TextSize = 13,
-        Font = Enum.Font.GothamSemibold
-    }, parent)
+    local name = label(
+        row,
+        titleText,
+        13,
+        C.white,
+        Enum.Font.GothamMedium
+    )
+
+    name.Position = UDim2.fromOffset(10, 0)
+    name.Size = UDim2.new(1, -180, 1, 0)
+
+    local value = label(
+        row,
+        tostring(initialValue or 0),
+        14,
+        C.gold,
+        Enum.Font.GothamBold
+    )
+
+    value.TextXAlignment = Enum.TextXAlignment.Center
+    value.Position = UDim2.new(1, -160, 0, 0)
+    value.Size = UDim2.fromOffset(48, 42)
+
+    local minus = button(
+        row,
+        "−",
+        UDim2.fromOffset(30, 28),
+        UDim2.new(1, -108, 0.5, -14)
+    )
+
+    local plus = button(
+        row,
+        "+",
+        UDim2.fromOffset(30, 28),
+        UDim2.new(1, -38, 0.5, -14)
+    )
+
+    local count = tonumber(initialValue) or 0
 
     local function refresh()
-        button.Text = name .. " : " ..
-            (moduleStates[name] and "BAT" or "TAT")
-        button.BackgroundColor3 =
-            moduleStates[name] and Color3.fromRGB(20, 100, 90)
-            or theme.Main
+        value.Text = tostring(count)
     end
 
-    button.MouseButton1Click:Connect(function()
-        moduleStates[name] = not moduleStates[name]
+    minus.Activated:Connect(function()
+        count = math.max(0, count - 1)
         refresh()
+        setStatus(titleText .. ": " .. count, C.ice)
     end)
 
-    create("UICorner", {CornerRadius = UDim.new(0, 7)}, button)
-    refresh()
+    plus.Activated:Connect(function()
+        count = count + 1
+        refresh()
+        setStatus(titleText .. ": " .. count, C.ice)
+    end)
+
+    return {
+        get = function()
+            return count
+        end,
+
+        reset = function()
+            count = 0
+            refresh()
+        end,
+    }
 end
 
-local function addChecklist(parent, name, y)
-    checklistStates[name] = checklistStates[name] or false
+local function makeChecklist(parent, y, items)
+    local refs = {}
 
-    local button = create("TextButton", {
-        Position = UDim2.fromOffset(12, y),
-        Size = UDim2.new(1, -24, 0, 32),
-        BackgroundColor3 = theme.Main,
-        TextColor3 = theme.White,
-        TextSize = 13,
-        Font = Enum.Font.Gotham
-    }, parent)
+    for i, item in ipairs(items) do
+        local rowY = y + (i - 1) * 39
 
-    local function refresh()
-        button.Text = (checklistStates[name] and "☑  " or "□  ") .. name
+        local row = Instance.new("Frame")
+        row.Position = UDim2.fromOffset(14, rowY)
+        row.Size = UDim2.new(1, -28, 0, 34)
+        row.BackgroundColor3 = C.panel2
+        row.Parent = parent
+        corner(row, 7)
+
+        local check = button(
+            row,
+            "○",
+            UDim2.fromOffset(28, 26),
+            UDim2.fromOffset(5, 4)
+        )
+
+        local txt = label(
+            row,
+            item,
+            12,
+            C.white
+        )
+
+        txt.Position = UDim2.fromOffset(42, 0)
+        txt.Size = UDim2.new(1, -50, 1, 0)
+
+        local done = false
+
+        check.Activated:Connect(function()
+            done = not done
+
+            check.Text = done and "✓" or "○"
+            check.TextColor3 = done and C.green or C.white
+            txt.TextColor3 = done and C.muted or C.white
+
+            setStatus(
+                (done and "Đã hoàn thành: " or "Đã bỏ chọn: ") .. item,
+                done and C.green or C.ice
+            )
+        end)
+
+        table.insert(refs, function()
+            done = false
+            check.Text = "○"
+            check.TextColor3 = C.white
+            txt.TextColor3 = C.white
+        end)
     end
 
-    button.MouseButton1Click:Connect(function()
-        checklistStates[name] = not checklistStates[name]
-        refresh()
-    end)
-
-    create("UICorner", {CornerRadius = UDim.new(0, 7)}, button)
-    refresh()
+    return refs
 end
 
-local function showPage(tab)
+local function showTab(tab)
+    activeTab = tab
     clearPage()
 
-    addLabel(content, "GONZALO HUB  /  " .. tab, 10, theme.Light)
-
     if tab == "Home" then
-        addLabel(content, "Xin chao, " .. player.Name .. "!", 52)
-        addLabel(content, "Phien ban: V3.0 Core Alpha", 82)
-        addLabel(content, "Giao dien: Xanh bang", 110)
-        addLabel(content, "Trang thai: Core System dang hoat dong", 138, theme.Green)
-        addLabel(content, "Cac module gameplay chua duoc tich hop.", 180, theme.Light)
 
-    elseif tab == "Farm" then
-        addLabel(content, "THEO DOI TIEN TRINH FARM", 48)
-        addChecklist(content, "Kiem tra level", 85)
-        addChecklist(content, "Kiem tra quest hien tai", 125)
-        addChecklist(content, "Danh dau boss can san", 165)
+        addPageTitle("Tổng quan hành trình")
+
+        local info = label(
+            content,
+            "Chào mừng đến với GONZALO HUB!\n\n" ..
+            "Đây là bảng theo dõi cá nhân. Bạn có thể tự cập nhật " ..
+            "số liệu và đánh dấu nhiệm vụ đã hoàn thành.\n\n" ..
+            "Phiên bản: V3.1 Core Beta\n" ..
+            "Giao diện: Ice Blue Anime Edition\n" ..
+            "Dữ liệu: chỉ lưu trong phiên đang mở.",
+            15,
+            C.white
+        )
+
+        info.Position = UDim2.fromOffset(18, 58)
+        info.Size = UDim2.new(1, -36, 0, 160)
+
+        local p = label(
+            content,
+            "MẸO: Chọn mục ở thanh bên trái để mở checklist và bộ đếm.",
+            12,
+            C.cyan
+        )
+
+        p.Position = UDim2.fromOffset(18, 245)
+        p.Size = UDim2.new(1, -36, 0, 50)
 
     elseif tab == "Christmas" then
-        addLabel(content, "CHRISTMAS EVENT TRACKER", 48)
-        addChecklist(content, "Da kiem tra Candy", 85)
-        addChecklist(content, "Da nhat qua Noel", 125)
-        addChecklist(content, "Da trao qua Noel", 165)
 
-    elseif tab == "Fruit" then
-        addLabel(content, "FRUIT TRACKER", 48)
-        addChecklist(content, "Kiem tra trai dang giu", 85)
-        addChecklist(content, "Kiem tra kho trai", 125)
-        addChecklist(content, "Danh dau trai can tim", 165)
+        addPageTitle("Sự kiện Noel • Bộ đếm")
 
-    elseif tab == "Items" then
-        addLabel(content, "ITEM TRACKER", 48)
-        addChecklist(content, "Kiem tra vat pham", 85)
-        addChecklist(content, "Danh dau vat pham can lay", 125)
+        local candy = makeRow(
+            content,
+            58,
+            "Candy đã thu thập",
+            0
+        )
 
-    elseif tab == "Fighting" then
-        addLabel(content, "FIGHTING STYLE TRACKER", 48)
-        addChecklist(content, "Kiem tra cac loai vo", 85)
-        addChecklist(content, "Danh dau dieu kien mo khoa", 125)
+        local gifts = makeRow(
+            content,
+            108,
+            "Quà đã nhặt",
+            0
+        )
 
-    elseif tab == "Sea" then
-        addLabel(content, "SEA EVENT TRACKER", 48)
-        addChecklist(content, "Theo doi su kien bien", 85)
-        addChecklist(content, "Theo doi tien trinh", 125)
+        local delivered = makeRow(
+            content,
+            158,
+            "Quà đã trao",
+            0
+        )
 
-    elseif tab == "Raid" then
-        addLabel(content, "RAID TRACKER", 48)
-        addChecklist(content, "Chuan bi raid", 85)
-        addChecklist(content, "Theo doi tien trinh raid", 125)
+        local reset = button(
+            content,
+            "ĐẶT LẠI BỘ ĐẾM NOEL",
+            UDim2.new(1, -28, 0, 36),
+            UDim2.fromOffset(14, 220)
+        )
 
-    elseif tab == "Race" then
-        addLabel(content, "RACE PROGRESSION", 48)
-        addChecklist(content, "Theo doi Race V2", 85)
-        addChecklist(content, "Theo doi Race V3", 125)
-        addChecklist(content, "Theo doi Race V4", 165)
+        reset.Activated:Connect(function()
+            candy.reset()
+            gifts.reset()
+            delivered.reset()
 
-    elseif tab == "Leviathan" then
-        addLabel(content, "LEVIATHAN TRACKER", 48)
-        addChecklist(content, "Kiem tra dieu kien", 85)
-        addChecklist(content, "Theo doi tien trinh san", 125)
+            setStatus("Đã đặt lại bộ đếm Noel", C.gold)
+        end)
 
     elseif tab == "Settings" then
-        addLabel(content, "CORE SYSTEM SETTINGS", 48)
-        addLabel(content, "Giao dien: Ice Blue", 85)
-        addLabel(content, "Trang thai: Client-side", 115)
-        addLabel(content, "Du lieu tracker: Phien hien tai", 145)
+
+        addPageTitle("Cài đặt giao diện")
+
+        local note = label(
+            content,
+            "• Kéo thanh tiêu đề để di chuyển cửa sổ.\n" ..
+            "• Nút — thu nhỏ / mở lại giao diện.\n" ..
+            "• Nút × đóng giao diện.\n" ..
+            "• Trạng thái và bộ đếm chỉ tồn tại trong phiên hiện tại.\n\n" ..
+            "Không có chức năng tự động farm, gọi RemoteEvent " ..
+            "hoặc can thiệp gameplay.",
+            14,
+            C.white
+        )
+
+        note.Position = UDim2.fromOffset(18, 58)
+        note.Size = UDim2.new(1, -36, 0, 190)
+
+    else
+
+        addPageTitle(tab .. " • Checklist")
+
+        local lists = {
+            Farm = {
+                "Kiểm tra cấp độ hiện tại",
+                "Ghi mục tiêu nhiệm vụ",
+                "Ghi chú boss cần theo dõi"
+            },
+
+            Fruit = {
+                "Ghi trái đang sở hữu",
+                "Ghi trái muốn tìm",
+                "Kiểm tra kho trái"
+            },
+
+            Items = {
+                "Kiểm tra vật phẩm cần có",
+                "Đánh dấu vật phẩm đã nhận",
+                "Ghi chú vật phẩm còn thiếu"
+            },
+
+            Fighting = {
+                "Kiểm tra võ đang sở hữu",
+                "Ghi điều kiện mở khóa",
+                "Đánh dấu mục tiêu đã hoàn thành"
+            },
+
+            Sea = {
+                "Theo dõi sự kiện biển",
+                "Chuẩn bị vật phẩm cần thiết",
+                "Ghi chú tiến trình"
+            },
+
+            Raid = {
+                "Kiểm tra chip / điều kiện Raid",
+                "Theo dõi đảo đã hoàn thành",
+                "Ghi chú kết quả Raid"
+            },
+
+            Race = {
+                "Theo dõi điều kiện Race V2",
+                "Theo dõi điều kiện Race V3",
+                "Theo dõi điều kiện Race V4"
+            },
+
+            Leviathan = {
+                "Chuẩn bị cho chuyến săn",
+                "Ghi nhận manh mối / tiến trình",
+                "Đánh dấu mục tiêu đã hoàn thành"
+            },
+        }
+
+        local items = lists[tab] or {
+            "Ghi chú mục tiêu",
+            "Theo dõi tiến trình",
+            "Đánh dấu hoàn thành"
+        }
+
+        local refs = makeChecklist(content, 58, items)
+
+        local reset = button(
+            content,
+            "BỎ CHỌN TẤT CẢ",
+            UDim2.new(1, -28, 0, 34),
+            UDim2.new(0, 14, 1, -48)
+        )
+
+        reset.Activated:Connect(function()
+            for _, fn in ipairs(refs) do
+                fn()
+            end
+
+            setStatus("Đã đặt lại checklist " .. tab, C.gold)
+        end)
     end
 end
 
--- Tao cac nut tab
-for i, name in ipairs(tabNames) do
-    local button = create("TextButton", {
-        Position = UDim2.fromOffset(7, 7 + (i - 1) * 26),
-        Size = UDim2.new(1, -14, 0, 23),
-        BackgroundColor3 = theme.Main,
-        Text = name,
-        TextColor3 = theme.White,
-        TextSize = 12,
-        Font = Enum.Font.GothamSemibold
-    }, sidebar)
+for i, tab in ipairs(tabNames) do
 
-    create("UICorner", {CornerRadius = UDim.new(0, 5)}, button)
+    local b = button(
+        nav,
+        tab,
+        UDim2.new(1, 0, 0, 30),
+        UDim2.new()
+    )
 
-    button.MouseButton1Click:Connect(function()
-        showPage(name)
+    b.LayoutOrder = i
+    b.TextXAlignment = Enum.TextXAlignment.Left
+    b.Text = "  " .. tab
+
+    b.Activated:Connect(function()
+
+        showTab(tab)
+
+        for _, item in ipairs(nav:GetChildren()) do
+            if item:IsA("TextButton") then
+                item.BackgroundColor3 =
+                    item.Text:find(tab, 1, true)
+                    and C.cyan
+                    or C.panel2
+            end
+        end
+
+        setStatus("Đang mở mục " .. tab, C.ice)
     end)
 end
 
--- Keo cua so bang cam ung/chuot
-local dragging = false
-local dragStart
-local startPosition
+navLayout:GetPropertyChangedSignal(
+    "AbsoluteContentSize"
+):Connect(function()
 
-top.InputBegan:Connect(function(input)
+    nav.CanvasSize = UDim2.new(
+        0,
+        0,
+        0,
+        navLayout.AbsoluteContentSize.Y + 16
+    )
+end)
+
+local minimized = false
+local oldSize = main.Size
+
+minimize.Activated:Connect(function()
+
+    minimized = not minimized
+
+    for _, child in ipairs(main:GetChildren()) do
+        if child ~= header and child ~= scale then
+            child.Visible = not minimized
+        end
+    end
+
+    main.Size = minimized
+        and UDim2.fromOffset(300, 92)
+        or oldSize
+
+    minimize.Text = minimized and "□" or "—"
+end)
+
+close.Activated:Connect(function()
+    gui:Destroy()
+end)
+
+-- Touch + mouse drag using the header.
+
+local dragging = false
+local dragStart = nil
+local startPos = nil
+
+header.InputBegan:Connect(function(input)
+
     if input.UserInputType == Enum.UserInputType.MouseButton1
     or input.UserInputType == Enum.UserInputType.Touch then
+
         dragging = true
         dragStart = input.Position
-        startPosition = main.Position
+        startPos = main.Position
     end
 end)
 
-UIS.InputChanged:Connect(function(input)
-    if dragging and (
+UserInputService.InputChanged:Connect(function(input)
+
+    if dragging
+    and (
         input.UserInputType == Enum.UserInputType.MouseMovement
         or input.UserInputType == Enum.UserInputType.Touch
     ) then
+
         local delta = input.Position - dragStart
+
         main.Position = UDim2.new(
-            startPosition.X.Scale,
-            startPosition.X.Offset + delta.X,
-            startPosition.Y.Scale,
-            startPosition.Y.Offset + delta.Y
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
         )
     end
 end)
 
-UIS.InputEnded:Connect(function(input)
+UserInputService.InputEnded:Connect(function(input)
+
     if input.UserInputType == Enum.UserInputType.MouseButton1
     or input.UserInputType == Enum.UserInputType.Touch then
+
         dragging = false
     end
 end)
 
-local minimized = false
-minimize.MouseButton1Click:Connect(function()
-    minimized = not minimized
-    sidebar.Visible = not minimized
-    content.Visible = not minimized
-    main.Size = minimized
-        and UDim2.fromOffset(560, 45)
-        or UDim2.fromOffset(560, 370)
-    minimize.Text = minimized and "+" or "-"
-end)
+showTab("Home")
 
-close.MouseButton1Click:Connect(function()
-    gui:Destroy()
-end)
-
-showPage("Home")
+print("GONZALO HUB V3.1 Core Beta loaded.")
