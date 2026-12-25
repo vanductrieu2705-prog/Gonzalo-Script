@@ -1,278 +1,256 @@
 
---[[
-    GONZALO SCRIPT
-    Blox Fruits - Delta X VNG
-    Vietnamese UI - Ice Blue
-    Version 1.0
-]]
+--==================================================
+-- GONZALO HUB V2.0
+-- Blox Fruits | Delta X VNG
+-- Vietnamese | Ice Blue
+--==================================================
 
-if getgenv().GonzaloRunning then
-    warn("GONZALO SCRIPT is already running!")
+if getgenv().GonzaloV2 then
+    warn("GONZALO HUB is already running")
     return
 end
-
-getgenv().GonzaloRunning = true
-getgenv().GonzaloAutoHop = false
+getgenv().GonzaloV2 = true
 
 local Players = game:GetService("Players")
-local TeleportService = game:GetService("TeleportService")
-local HttpService = game:GetService("HttpService")
-local LocalPlayer = Players.LocalPlayer
+local UIS = game:GetService("UserInputService")
+local LP = Players.LocalPlayer
 
-local PlaceId = game.PlaceId
-local CurrentJob = game.JobId
-
--- CREATE GUI
 local GUI = Instance.new("ScreenGui")
-GUI.Name = "GONZALO_SCRIPT"
+GUI.Name = "GONZALO_HUB_V2"
 GUI.ResetOnSpawn = false
 
-pcall(function()
+local ok = pcall(function()
     GUI.Parent = game:GetService("CoreGui")
 end)
-
-if not GUI.Parent then
-    GUI.Parent = LocalPlayer:WaitForChild("PlayerGui")
+if not ok or not GUI.Parent then
+    GUI.Parent = LP:WaitForChild("PlayerGui")
 end
 
-local Main = Instance.new("Frame")
-Main.Size = UDim2.new(0, 290, 0, 330)
-Main.Position = UDim2.new(0.5, -145, 0.5, -165)
-Main.BackgroundColor3 = Color3.fromRGB(12, 22, 38)
-Main.BorderSizePixel = 0
-Main.Parent = GUI
-
-local Corner = Instance.new("UICorner")
-Corner.CornerRadius = UDim.new(0, 12)
-Corner.Parent = Main
-
-local Stroke = Instance.new("UIStroke")
-Stroke.Color = Color3.fromRGB(40, 190, 255)
-Stroke.Thickness = 2
-Stroke.Parent = Main
-
-local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, -20, 0, 45)
-Title.Position = UDim2.new(0, 10, 0, 5)
-Title.BackgroundTransparency = 1
-Title.Text = "❄ GONZALO SCRIPT"
-Title.TextColor3 = Color3.fromRGB(80, 210, 255)
-Title.TextSize = 21
-Title.Font = Enum.Font.GothamBold
-Title.Parent = Main
-
-local Sub = Instance.new("TextLabel")
-Sub.Size = UDim2.new(1, 0, 0, 22)
-Sub.Position = UDim2.new(0, 0, 0, 43)
-Sub.BackgroundTransparency = 1
-Sub.Text = "DELTA X VNG | BLOX FRUITS"
-Sub.TextColor3 = Color3.fromRGB(180, 210, 230)
-Sub.TextSize = 10
-Sub.Font = Enum.Font.Gotham
-Sub.Parent = Main
-
-local Status = Instance.new("TextLabel")
-Status.Size = UDim2.new(1, -20, 0, 30)
-Status.Position = UDim2.new(0, 10, 0, 72)
-Status.BackgroundColor3 = Color3.fromRGB(20, 42, 62)
-Status.Text = "Trạng thái: Sẵn sàng"
-Status.TextColor3 = Color3.fromRGB(100, 220, 255)
-Status.TextSize = 12
-Status.Font = Enum.Font.Gotham
-Status.Parent = Main
-
-Instance.new("UICorner", Status).CornerRadius =
-    UDim.new(0, 7)
-
-local function CreateButton(name, position, callback)
-    local Button = Instance.new("TextButton")
-    Button.Size = UDim2.new(1, -30, 0, 39)
-    Button.Position = position
-    Button.BackgroundColor3 = Color3.fromRGB(20, 95, 140)
-    Button.Text = name
-    Button.TextColor3 = Color3.new(1, 1, 1)
-    Button.TextSize = 13
-    Button.Font = Enum.Font.GothamBold
-    Button.Parent = Main
-
-    Instance.new("UICorner", Button).CornerRadius =
-        UDim.new(0, 8)
-
-    Button.Activated:Connect(callback)
-    return Button
+local function new(class, props, parent)
+    local obj = Instance.new(class)
+    for k, v in pairs(props) do
+        obj[k] = v
+    end
+    obj.Parent = parent
+    return obj
 end
 
-local function GetServers()
-    local Servers = {}
-    local Cursor = nil
+local Main = new("Frame", {
+    Size = UDim2.fromOffset(330, 420),
+    Position = UDim2.new(.5, -165, .5, -210),
+    BackgroundColor3 = Color3.fromRGB(10, 20, 38),
+    BorderSizePixel = 0
+}, GUI)
 
-    for page = 1, 3 do
-        local URL =
-            "https://games.roblox.com/v1/games/"
-            .. PlaceId
-            .. "/servers/Public?sortOrder=Asc&limit=100"
+new("UICorner", {CornerRadius = UDim.new(0, 14)}, Main)
+new("UIStroke", {
+    Color = Color3.fromRGB(45, 190, 255),
+    Thickness = 2
+}, Main)
 
-        if Cursor then
-            URL = URL .. "&cursor=" ..
-                HttpService:UrlEncode(Cursor)
-        end
+local Header = new("TextLabel", {
+    Size = UDim2.new(1, -50, 0, 48),
+    Position = UDim2.fromOffset(10, 3),
+    BackgroundTransparency = 1,
+    Text = "❄ GONZALO HUB V2.0",
+    TextColor3 = Color3.fromRGB(80, 210, 255),
+    TextSize = 19,
+    Font = Enum.Font.GothamBold
+}, Main)
 
-        local Success, Response = pcall(function()
-            return game:HttpGet(URL)
-        end)
+local Minimize = new("TextButton", {
+    Size = UDim2.fromOffset(35, 35),
+    Position = UDim2.new(1, -42, 0, 8),
+    Text = "—",
+    TextSize = 20,
+    TextColor3 = Color3.new(1,1,1),
+    BackgroundColor3 = Color3.fromRGB(20, 95, 140)
+}, Main)
+new("UICorner", {CornerRadius = UDim.new(0, 8)}, Minimize)
 
-        if not Success then
-            break
-        end
+local Tabs = new("Frame", {
+    Size = UDim2.new(1, -20, 0, 42),
+    Position = UDim2.fromOffset(10, 55),
+    BackgroundTransparency = 1
+}, Main)
 
-        local Data = HttpService:JSONDecode(Response)
+local Content = new("ScrollingFrame", {
+    Size = UDim2.new(1, -20, 1, -110),
+    Position = UDim2.fromOffset(10, 103),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 3,
+    CanvasSize = UDim2.new(0,0,0,0),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y
+}, Main)
 
-        for _, Server in ipairs(Data.data or {}) do
-            if Server.id ~= CurrentJob
-                and Server.playing < Server.maxPlayers then
-                table.insert(Servers, Server)
-            end
-        end
+new("UIListLayout", {
+    Padding = UDim.new(0, 8),
+    SortOrder = Enum.SortOrder.LayoutOrder
+}, Content)
 
-        Cursor = Data.nextPageCursor
+local Mini = new("TextButton", {
+    Size = UDim2.fromOffset(55, 55),
+    Position = UDim2.new(0, 15, .4, 0),
+    Text = "GZ",
+    TextColor3 = Color3.fromRGB(80, 220, 255),
+    TextSize = 19,
+    Font = Enum.Font.GothamBold,
+    BackgroundColor3 = Color3.fromRGB(10, 25, 45),
+    Visible = false
+}, GUI)
+new("UICorner", {CornerRadius = UDim.new(1,0)}, Mini)
+new("UIStroke", {Color = Color3.fromRGB(45,190,255)}, Mini)
 
-        if not Cursor then
-            break
-        end
-    end
-
-    return Servers
+local function minimize()
+    Main.Visible = false
+    Mini.Visible = true
 end
 
-local function Hop(mode)
-    Status.Text = "Trạng thái: Đang tìm server..."
+Minimize.Activated:Connect(minimize)
+Mini.Activated:Connect(function()
+    Main.Visible = true
+    Mini.Visible = false
+end)
 
-    task.spawn(function()
-        local Success, Servers = pcall(GetServers)
+-- DRAG MOBILE
+local dragging = false
+local dragStart, startPos
 
-        if not Success or #Servers == 0 then
-            Status.Text = "Không tìm thấy server!"
-            return
-        end
-
-        local Target
-
-        if mode == "low" then
-            table.sort(Servers, function(a, b)
-                return a.playing < b.playing
-            end)
-            Target = Servers[1]
-        else
-            Target = Servers[math.random(1, #Servers)]
-        end
-
-        Status.Text = "Đang chuyển server..."
-
-        local TeleportSuccess, Error = pcall(function()
-            TeleportService:TeleportToPlaceInstance(
-                PlaceId,
-                Target.id,
-                LocalPlayer
-            )
-        end)
-
-        if not TeleportSuccess then
-            Status.Text = "Chuyển thất bại: thử lại sau"
-            warn(Error)
-        end
-    end)
-end
-
-CreateButton(
-    "🌐 RANDOM SERVER HOP",
-    UDim2.new(0, 15, 0, 115),
-    function()
-        Hop("random")
-    end
-)
-
-CreateButton(
-    "👥 LOW PLAYER SERVER",
-    UDim2.new(0, 15, 0, 163),
-    function()
-        Hop("low")
-    end
-)
-
-local AutoButton
-
-AutoButton = CreateButton(
-    "▶ BẬT AUTO HOP",
-    UDim2.new(0, 15, 0, 211),
-    function()
-        getgenv().GonzaloAutoHop =
-            not getgenv().GonzaloAutoHop
-
-        if getgenv().GonzaloAutoHop then
-            AutoButton.Text = "■ DỪNG AUTO HOP"
-            Status.Text = "Auto Hop: Đang bật"
-
-            task.spawn(function()
-                while getgenv().GonzaloAutoHop do
-                    Hop("random")
-                    task.wait(35)
-                end
-            end)
-        else
-            AutoButton.Text = "▶ BẬT AUTO HOP"
-            Status.Text = "Auto Hop: Đã tắt"
-        end
-    end
-)
-
-CreateButton(
-    "✖ ĐÓNG GIAO DIỆN",
-    UDim2.new(0, 15, 0, 259),
-    function()
-        getgenv().GonzaloAutoHop = false
-        getgenv().GonzaloRunning = false
-        GUI:Destroy()
-    end
-)
-
--- MOBILE DRAG
-local UserInputService =
-    game:GetService("UserInputService")
-
-local Dragging = false
-local DragStart, StartPosition
-
-Title.InputBegan:Connect(function(input)
+Header.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.Touch
-        or input.UserInputType == Enum.UserInputType.MouseButton1 then
-        Dragging = true
-        DragStart = input.Position
-        StartPosition = Main.Position
+    or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = Main.Position
     end
 end)
 
-UserInputService.InputChanged:Connect(function(input)
-    if Dragging and (
+UIS.InputChanged:Connect(function(input)
+    if dragging and (
         input.UserInputType == Enum.UserInputType.Touch
         or input.UserInputType == Enum.UserInputType.MouseMovement
     ) then
-        local Delta = input.Position - DragStart
-
+        local d = input.Position - dragStart
         Main.Position = UDim2.new(
-            StartPosition.X.Scale,
-            StartPosition.X.Offset + Delta.X,
-            StartPosition.Y.Scale,
-            StartPosition.Y.Offset + Delta.Y
+            startPos.X.Scale, startPos.X.Offset + d.X,
+            startPos.Y.Scale, startPos.Y.Offset + d.Y
         )
     end
 end)
 
-UserInputService.InputEnded:Connect(function(input)
+UIS.InputEnded:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.Touch
-        or input.UserInputType == Enum.UserInputType.MouseButton1 then
-        Dragging = false
+    or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
     end
 end)
 
-print("GONZALO SCRIPT loaded successfully!")
+local pages = {
+    "🏠 Tổng quan",
+    "⚔ Farm",
+    "🍎 Trái ác quỷ",
+    "🎄 Giáng Sinh",
+    "🌐 Server Hop",
+    "⚙ Cài đặt"
+}
 
+local buttons = {}
+
+local function clearContent()
+    for _, obj in ipairs(Content:GetChildren()) do
+        if obj:IsA("GuiObject") and
+        not obj:IsA("UIListLayout") then
+            obj:Destroy()
+        end
+    end
+end
+
+local function addLabel(text)
+    new("TextLabel", {
+        Size = UDim2.new(1, -5, 0, 35),
+        BackgroundColor3 = Color3.fromRGB(18, 42, 65),
+        Text = text,
+        TextColor3 = Color3.fromRGB(170, 225, 255),
+        TextSize = 13,
+        Font = Enum.Font.Gotham,
+        TextWrapped = true
+    }, Content)
+end
+
+local function addButton(text, callback)
+    local b = new("TextButton", {
+        Size = UDim2.new(1, -5, 0, 40),
+        BackgroundColor3 = Color3.fromRGB(20, 95, 140),
+        Text = text,
+        TextColor3 = Color3.new(1,1,1),
+        TextSize = 13,
+        Font = Enum.Font.GothamBold
+    }, Content)
+    new("UICorner", {CornerRadius = UDim.new(0,8)}, b)
+    b.Activated:Connect(callback or function() end)
+    return b
+end
+
+local function showPage(page)
+    clearContent()
+
+    if page == "🏠 Tổng quan" then
+        addLabel("GONZALO HUB V2.0")
+        addLabel("Người chơi: " .. LP.Name)
+        addLabel("Cấp độ: Đọc dữ liệu trong game")
+        addLabel("Trạng thái: Giao diện đã khởi động")
+
+    elseif page == "⚔ Farm" then
+        addLabel("CÁC CHỨC NĂNG FARM")
+        addLabel("Chưa kích hoạt: cần kiểm thử cơ chế game")
+        addButton("Auto Farm - Chưa triển khai")
+        addButton("Auto Quest - Chưa triển khai")
+        addButton("Auto Boss - Chưa triển khai")
+
+    elseif page == "🍎 Trái ác quỷ" then
+        addLabel("TIỆN ÍCH TRÁI ÁC QUỶ")
+        addButton("Auto Collect Fruit - Chưa triển khai")
+        addButton("Auto Store Fruit - Chưa triển khai")
+
+    elseif page == "🎄 Giáng Sinh" then
+        addLabel("CHRISTMAS EVENT")
+        addButton("Auto Farm Candy - Chưa triển khai")
+        addButton("Auto Collect Gift - Chưa triển khai")
+        addButton("Auto Deliver Gift - Chưa triển khai")
+        addButton("Candy Counter - Chưa triển khai")
+
+    elseif page == "🌐 Server Hop" then
+        addLabel("SERVER UTILITIES")
+        addButton("Mở giao diện Server Hop", function()
+            warn("Hãy tích hợp module Server Hop đã kiểm thử")
+        end)
+
+    elseif page == "⚙ Cài đặt" then
+        addButton("Thu nhỏ giao diện", minimize)
+        addButton("Đóng GONZALO HUB", function()
+            getgenv().GonzaloV2 = false
+            GUI:Destroy()
+        end)
+    end
+end
+
+for i, name in ipairs(pages) do
+    local b = new("TextButton", {
+        Size = UDim2.new(0, 105, 0, 38),
+        Position = UDim2.fromOffset((i-1)*110, 0),
+        BackgroundColor3 = Color3.fromRGB(20, 95, 140),
+        Text = name,
+        TextColor3 = Color3.new(1,1,1),
+        TextSize = 10,
+        Font = Enum.Font.GothamBold
+    }, Tabs)
+
+    new("UICorner", {CornerRadius = UDim.new(0,7)}, b)
+    b.Activated:Connect(function()
+        showPage(name)
+    end)
+end
+
+showPage("🏠 Tổng quan")
+print("GONZALO HUB V2.0 loaded")
